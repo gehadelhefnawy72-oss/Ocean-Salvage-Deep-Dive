@@ -129,6 +129,8 @@ input.nm{font:inherit;background:rgba(255,255,255,.12);border:.12em solid var(--
 .pbar{height:.7em;border-radius:1em;background:rgba(0,0,0,.45);border:.08em solid rgba(255,209,102,.7);margin-top:.25em;overflow:hidden;direction:ltr}
 .pbar>div{height:100%;background:linear-gradient(90deg,#00B4D8,#FFD166)}
 .dchips{display:flex;gap:.3em;justify-content:center;flex-wrap:wrap}
+#stage.rot #bAct{right:.3em;bottom:.5em;top:auto;margin:0}
+#stage.rot #bNit{right:.7em;bottom:7.6em;top:auto;margin:0}
 </style>
 </head>
 <body>
@@ -440,7 +442,7 @@ function audioFrame(g,dt){
 const stage=$('#stage'),cv=$('#c'),ctx=cv.getContext('2d');
 const view={vw:1000,vh:562,cw:800,ch:450,eff:'l',rot:false,ox:0,oy:0,winW:800};
 function layout(){
- const winW=innerWidth,winH=innerHeight,nat=winW>=winH?'l':'p',eff=save.orient==='auto'?nat:save.orient;
+ const winW=innerWidth,winH=innerHeight,nat=winW>=winH?'l':'p',eff=save.orient==='portrait'?'p':save.orient==='landscape'?'l':nat;
  let cw,ch,ox=0,oy=0,rot=false;
  if(eff===nat){cw=winW;ch=winH}
  else if(eff==='p'){ch=winH;cw=Math.min(winW,Math.round(winH*9/16));ox=Math.round((winW-cw)/2)}
@@ -448,7 +450,7 @@ function layout(){
  stage.style.width=cw+'px';stage.style.height=ch+'px';
  if(rot){stage.style.left='0px';stage.style.top='0px';stage.style.transform=`translate(${winW}px,0) rotate(90deg)`}
  else{stage.style.left=ox+'px';stage.style.top=oy+'px';stage.style.transform='none'}
- stage.style.fontSize=(16*clamp(Math.min(cw,ch)/430,.7,1.7))+'px';stage.className=eff;
+ stage.style.fontSize=(16*clamp(Math.min(cw,ch)/430,.7,1.7))+'px';stage.className=eff+(rot?' rot':'');
  const dpr=Math.min(window.devicePixelRatio||1,2);cv.width=Math.round(cw*dpr);cv.height=Math.round(ch*dpr);
  view.cw=cw;view.ch=ch;view.eff=eff;view.rot=rot;view.ox=ox;view.oy=oy;view.winW=winW;view.vw=eff==='p'?560:1000;view.vh=ch/cw*view.vw}
 let lt=0;addEventListener('resize',()=>{clearTimeout(lt);lt=setTimeout(layout,80)});addEventListener('orientationchange',()=>setTimeout(layout,200));
@@ -871,6 +873,9 @@ stage.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b|
 /* ============ input ============ */
 let drag=false;
 function setTarget(e){if(!G||G.paused||G.ending)return;const p=toLocal(e.clientX,e.clientY);G.targetX=clamp(G.cam.x+p.x*view.vw/view.cw,40,960)}
+let fsTried=false;
+function goFull(){if(fsTried)return;fsTried=true;try{const el=document.documentElement,f=el.requestFullscreen||el.webkitRequestFullscreen;if(f){const r=f.call(el);const lock=()=>{try{if(save.orient==='landscape'&&screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(()=>{})}catch(_){}};if(r&&r.then)r.then(lock).catch(()=>{});else lock()}}catch(_){}}
+document.addEventListener('pointerdown',goFull,{once:true,capture:true});
 cv.addEventListener('pointerdown',e=>{auInit();drag=true;try{cv.setPointerCapture(e.pointerId)}catch(_){}setTarget(e)});
 cv.addEventListener('pointermove',e=>{if(drag)setTarget(e)});
 ['pointerup','pointercancel'].forEach(n=>cv.addEventListener(n,()=>drag=false));
