@@ -29,7 +29,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .tick{position:absolute;top:0;bottom:0;width:.12em;background:rgba(255,255,255,.55)}
 .stk{position:absolute;top:50%;transform:translate(-50%,-50%);font-size:.9em;filter:grayscale(1) brightness(.8)}
 .stk.on{filter:none}
-#hLbl{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:.85em;text-shadow:0 .08em .15em #000}
+#hLbl{position:absolute;inset:0;display:flex;align-items:center;justify-content:flex-start;padding:0 .7em;white-space:nowrap;font-size:.85em;text-shadow:0 .08em .15em #000}
 #hInfo{position:absolute;left:.5em;top:5.6em;display:flex;flex-direction:column;gap:.3em;pointer-events:none}
 #hInfo .pill{font-size:.85em;padding:.1em .6em;display:flex;align-items:center;gap:.25em}
 .pip{display:inline-block;width:.8em;height:.8em;border-radius:50%;border:.1em solid #FFD166;background:rgba(255,255,255,.1)}
@@ -43,7 +43,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 #hHint.on{opacity:1}
 #tut{position:absolute;left:50%;bottom:7.5em;font-size:2.2em;pointer-events:none;display:none;animation:tutm 1.6s ease-in-out infinite}
 @keyframes tutm{0%,100%{transform:translateX(-1.3em)}50%{transform:translateX(1.3em)}}
-#toast{position:absolute;left:50%;top:38%;transform:translate(-50%,0);font-size:1.5em;color:var(--gold);text-shadow:0 .1em .2em #000,0 0 .5em rgba(0,0,0,.6);opacity:0;pointer-events:none;text-align:center;transition:opacity .25s;white-space:nowrap}
+#toast{direction:inherit;unicode-bidi:plaintext;position:absolute;left:50%;top:38%;transform:translate(-50%,0);font-size:1.5em;color:var(--gold);text-shadow:0 .1em .2em #000,0 0 .5em rgba(0,0,0,.6);opacity:0;pointer-events:none;text-align:center;transition:opacity .25s;white-space:nowrap}
 #toast.on{opacity:1}
 /* screens */
 .screen{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:.7em;padding:1em .8em;overflow:auto;touch-action:pan-y;background:rgba(2,10,48,.55)}
@@ -120,7 +120,7 @@ input.nm{font:inherit;background:rgba(255,255,255,.12);border:.12em solid var(--
 #stage.l #bAct{bottom:.9em;right:1em;width:6.2em;height:6.2em;margin:0}
 #stage.l #bNit{bottom:1.3em;right:7.9em;width:4.8em;height:4.8em}
 #stage.l #hTop{gap:.9em;justify-content:flex-start}
-#stage.l #hGoalW{left:50%;right:auto;width:min(56%,26em);transform:translateX(-50%);top:.55em}
+#stage.l #hGoalW{left:auto;right:7.4em;width:min(42%,22em);transform:none;top:.55em}
 #stage.l #hInfo{top:3.6em}
 #stage.l #hHint{top:3.4em}
 #stage.l .l1{font-size:2em}
@@ -669,7 +669,7 @@ function drawParts(g){
   if(p.t==='b'){ctx.globalAlpha=Math.min(.85,a*2);ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7);ctx.fillStyle='rgba(255,255,255,.16)';ctx.fill();ctx.strokeStyle='rgba(255,255,255,.75)';ctx.lineWidth=1.1;ctx.stroke()}
   else if(p.t==='s'){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=a;ctx.fillStyle=p.c;ctx.fillRect(p.x-1.8,p.y-1.8,3.6,3.6);ctx.globalCompositeOperation='source-over'}
   else if(p.t==='r'){ctx.globalAlpha=a*.8;ctx.strokeStyle='#fff';ctx.lineWidth=1.8;ctx.beginPath();ctx.ellipse(p.x,p.y,p.r,p.r*.28,0,0,7);ctx.stroke()}
-  else if(p.t==='x'){ctx.globalAlpha=Math.min(1,a*2);ctx.font=`800 20px ${FONT}`;ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='rgba(60,30,0,.85)';ctx.strokeText(p.txt,p.x,p.y);ctx.fillStyle=p.c;ctx.fillText(p.txt,p.x,p.y)}
+  else if(p.t==='x'){ctx.globalAlpha=Math.min(1,a*2);ctx.font=`800 20px ${FONT}`;ctx.textAlign='center';ctx.direction=/[\u0600-\u06FF]/.test(p.txt)?'rtl':'ltr';ctx.lineWidth=4;ctx.strokeStyle='rgba(60,30,0,.85)';ctx.strokeText(p.txt,p.x,p.y);ctx.fillStyle=p.c;ctx.fillText(p.txt,p.x,p.y)}
   else if(p.t==='k'){ctx.globalAlpha=a*.35;ctx.fillStyle='#cfd8e3';ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7);ctx.fill()}
   else if(p.t==='d'){ctx.globalAlpha=a;ctx.fillStyle=p.c;ctx.fillRect(p.x-3,p.y-3,6,6)}}
  ctx.globalAlpha=1}
